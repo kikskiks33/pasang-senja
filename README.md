@@ -1,11 +1,11 @@
 # Pasang Senja — Sinta's Tide Ledger
 
-![make.fun bounty](https://make.fun/badge/best-fishing-game-20261213-1200.svg)
-![rank](https://make.fun/badge/best-fishing-game-20261213-1200/kikskiks33/pasang-senja/rank.svg)
-![reward](https://make.fun/badge/best-fishing-game-20261213-1200/kikskiks33/pasang-senja/reward.svg)
+[![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
+[![rank](https://make.fun/badge/best-fishing-game-20261213-1200/kikskiks33/pasang-senja/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
+[![reward](https://make.fun/badge/best-fishing-game-20261213-1200/kikskiks33/pasang-senja/reward.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 
 Entry for the make.fun bounty **Make the best fishing game**:
-https://make.fun/competitions/best-fishing-game-20261213-1200
+https://make.fun/bounty/best-fishing-game-20261213-1200
 
 One evening on a mangrove dock, 15:00 to 19:30. Sinta fishes three marked
 spots — Mangrove Roots, Lantern Channel, Open Tide — with shrimp, mud crab
