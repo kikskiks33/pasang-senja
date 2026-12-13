@@ -1,0 +1,33 @@
+/* The page is just a dark room around the dock; the game is the canvas. */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: #0c1a28;
+  background: radial-gradient(1200px 700px at 50% 30%, #17334a 0%, #0c1a28 70%);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+#stage {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+#sea {
+  width: min(1280px, 100%);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 233, 168, 0.18);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+#fallback {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  color: #dcebf2;
+}
