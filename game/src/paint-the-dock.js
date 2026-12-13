@@ -255,12 +255,15 @@ function drawDockAndSinta(ctx, G, t) {
   ctx.strokeStyle = '#5f4228'; ctx.lineWidth = 3; ctx.stroke();
   sans(ctx, 'Sinta’s dock', 268, DOCK_Y + 30, 15, 'rgba(255,244,220,0.9)', 'center', 700);
 
-  // ---- Sinta herself: a little articulated fisher, not a plank ----
-  // Every joint is placed from the game state, so her body tells the
-  // story before the meters do: she winds back to cast, startles at
-  // the bite, digs her heels in and hauls against the run, then
-  // throws a hand up when the fish lands. Idle, she just breathes
-  // and sways with the tide like someone who does this every evening.
+  // ---- Sinta herself: a stickman fisher, all joints and intent ----
+  // Mas's call (14 Dec): take inspiration from stickmen. He is right —
+  // a stick figure cannot look stiff, because every joint is visible
+  // and every pose can be exaggerated. So Sinta is now thick round-
+  // capped lines hinged at shoulder/elbow/wrist and hip/knee/ankle,
+  // still driven by the game state: she winds back to cast, startles
+  // at the bite, braces and hauls against the run, throws a hand up
+  // when the fish lands. Her identity rides on three colour accents —
+  // straw hat, gold scarf, terracotta sarong — not on filled shapes.
   const fx = 300, fy = DOCK_Y - 8;
   const m = G.mode;
   const tension = m === 'fight' ? Math.min(1, G.tension) : 0;
@@ -268,28 +271,28 @@ function drawDockAndSinta(ctx, G, t) {
   const sway = Math.sin(t * 0.9) * 0.012;
   // pose dials per mode: lean (rad, + = back away from the fish),
   // crouch (px the hips sink), hop (px off the planks), rodAng
-  let lean = 0.03 + sway, crouch = 0, hop = 0, rodAng = -0.52;
+  let lean = 0.04 + sway, crouch = 0, hop = 0, rodAng = -0.52;
   if (m === 'charge') {           // winding up, weight on the back foot
-    lean = 0.06 + G.power * 0.34; crouch = G.power * 7;
-    rodAng = -0.55 - G.power * 0.62;
+    lean = 0.08 + G.power * 0.46; crouch = G.power * 10;
+    rodAng = -0.55 - G.power * 0.7;
   } else if (m === 'cast') {      // the throw: snap forward, then settle
     const p = Math.min(1, G.castT * 1.6);
-    lean = 0.4 - p * 0.62; crouch = 7 - p * 5;
-    rodAng = -1.17 + p * 0.95;
-    hop = Math.sin(p * Math.PI) * 3;
+    lean = 0.54 - p * 0.92; crouch = 10 - p * 7;
+    rodAng = -1.25 + p * 1.03;
+    hop = Math.sin(p * Math.PI) * 5;
   } else if (m === 'wait') {      // attentive, rod tip up, watching
-    lean = -0.05 + sway; rodAng = -0.58 + Math.sin(t * 1.3) * 0.02;
+    lean = -0.07 + sway; rodAng = -0.58 + Math.sin(t * 1.3) * 0.02;
   } else if (m === 'bite') {      // startled hop, rod jerked skyward
     const p = Math.min(1, G.modeT * 5);
-    hop = Math.sin(p * Math.PI) * 7; lean = -0.16; crouch = 3;
-    rodAng = -0.86;
+    hop = Math.sin(p * Math.PI) * 11; lean = -0.22; crouch = 4;
+    rodAng = -0.92;
   } else if (m === 'fight') {     // hauling: lean grows with tension,
-    lean = 0.1 + tension * 0.38 + Math.sin(t * 13) * tension * 0.018;
-    crouch = 3 + tension * 8;     // plus a shudder when the line sings
-    rodAng = -0.42 - tension * 0.34;
+    lean = 0.12 + tension * 0.52 + Math.sin(t * 13) * tension * 0.022;
+    crouch = 4 + tension * 11;    // plus a shudder when the line sings
+    rodAng = -0.42 - tension * 0.36;
   } else if (m === 'landed') {    // celebration bounce
-    hop = Math.abs(Math.sin(Math.min(1, G.modeT * 1.4) * Math.PI * 2)) * 6;
-    lean = -0.04; rodAng = -0.18;
+    hop = Math.abs(Math.sin(Math.min(1, G.modeT * 1.4) * Math.PI * 2)) * 9;
+    lean = -0.06; rodAng = -0.18;
   }
   // skeleton: hips -> shoulders -> head, all hinged on the lean
   const hipX = fx - lean * 16, hipY = fy - 60 + crouch - hop;
@@ -300,102 +303,104 @@ function drawDockAndSinta(ctx, G, t) {
   ctx.fillStyle = 'rgba(40,26,14,0.35)';
   ctx.beginPath(); ctx.ellipse(fx + 2, fy + 4, 44 - hop, 7, 0, 0, 7); ctx.fill();
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const limb = (x1, y1, x2, y2, x3, y3, w, col) => {
-    ctx.strokeStyle = col; ctx.lineWidth = w;
-    ctx.beginPath(); ctx.moveTo(x1, y1);
-    ctx.quadraticCurveTo(x2, y2, x3, y3); ctx.stroke();
+  const INK = '#2b211c';            // stickman ink, warm against the sunset
+  const bone = (x1, y1, x2, y2, x3, y3, w) => {
+    // one limb, two bones, a visible joint where they hinge
+    ctx.strokeStyle = INK; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(x2, y2, w * 0.42, 0, 7); ctx.fill();
   };
-  // legs in a staggered stance: front foot planted toward the water,
-  // back heel dug in (and lifting when she hauls hard)
-  const heelLift = m === 'fight' ? tension * 7 : 0;
-  limb(hipX - 3, hipY + 2, fx - 17, fy - 30 + crouch * 0.4, fx - 25, fy - heelLift - hop, 10, '#8a5a3b');
-  limb(hipX + 5, hipY + 2, fx + 17, fy - 32 + crouch * 0.5, fx + 23, fy - hop, 10, '#a06a42');
+  // legs in a wide staggered brace: front foot planted toward the
+  // water, back leg straight and dug in, heel lifting as she hauls
+  const heelLift = m === 'fight' ? tension * 9 : 0;
+  bone(hipX - 2, hipY + 2, fx - 20, fy - 32 + crouch * 0.4, fx - 30, fy - heelLift - hop, 11);
+  bone(hipX + 4, hipY + 2, fx + 22, fy - 34 + crouch * 0.55, fx + 27, fy - hop, 11);
   // bare feet, toes gripping the planks
-  ctx.strokeStyle = '#a06a42'; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.moveTo(fx + 18, fy - hop); ctx.lineTo(fx + 31, fy - hop); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(fx - 28, fy - heelLift - hop); ctx.lineTo(fx - 16, fy - hop); ctx.stroke();
-  // sarong wrap skirt, hem fluttering in the sea breeze
-  const hemWave = (i) => Math.sin(t * 3.1 + i * 1.4) * (2.5 + tension * 2);
+  ctx.strokeStyle = INK; ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.moveTo(fx + 22, fy - hop); ctx.lineTo(fx + 37, fy - hop); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(fx - 34, fy - heelLift - hop); ctx.lineTo(fx - 20, fy - hop); ctx.stroke();
+  // sarong: the one filled shape she keeps, a fluttering wrap skirt
+  // in terracotta with its woven gold band — identity, not anatomy
+  const hemWave = (i) => Math.sin(t * 3.1 + i * 1.4) * (3 + tension * 2.5);
   ctx.fillStyle = '#c25e3a';
   ctx.beginPath();
-  ctx.moveTo(hipX - 15, hipY - 8);
-  ctx.quadraticCurveTo(hipX - 19, hipY + 16, hipX - 16, hipY + 34 + hemWave(0));
+  ctx.moveTo(hipX - 17, hipY - 10);
+  ctx.quadraticCurveTo(hipX - 22, hipY + 14, hipX - 19, hipY + 32 + hemWave(0));
   for (let i = 1; i <= 4; i++) {
-    ctx.quadraticCurveTo(hipX - 16 + i * 8 - 4, hipY + 38 + hemWave(i),
-      hipX - 16 + i * 8, hipY + 33 + hemWave(i + 1));
+    ctx.quadraticCurveTo(hipX - 19 + i * 9.5 - 4, hipY + 37 + hemWave(i),
+      hipX - 19 + i * 9.5, hipY + 31 + hemWave(i + 1));
   }
-  ctx.quadraticCurveTo(hipX + 18, hipY + 14, hipX + 14, hipY - 8);
-  ctx.quadraticCurveTo(hipX, hipY - 13, hipX - 15, hipY - 8);
+  ctx.quadraticCurveTo(hipX + 21, hipY + 12, hipX + 16, hipY - 10);
+  ctx.quadraticCurveTo(hipX, hipY - 15, hipX - 17, hipY - 10);
   ctx.fill();
   ctx.strokeStyle = '#e8b13c'; ctx.lineWidth = 5;   // woven gold band
   ctx.beginPath();
-  ctx.moveTo(hipX - 16, hipY + 20 + hemWave(0) * 0.5);
-  ctx.quadraticCurveTo(hipX, hipY + 25, hipX + 16, hipY + 19 + hemWave(4) * 0.5);
+  ctx.moveTo(hipX - 19, hipY + 19 + hemWave(0) * 0.5);
+  ctx.quadraticCurveTo(hipX, hipY + 24, hipX + 19, hipY + 18 + hemWave(4) * 0.5);
   ctx.stroke();
-  // blouse: tapered, curved, following the lean — not a rectangle
-  ctx.fillStyle = '#2e7d74';
+  // torso: one thick spine line, teal sash slung across it
+  ctx.strokeStyle = INK; ctx.lineWidth = 15;
+  ctx.beginPath(); ctx.moveTo(hipX, hipY - 4); ctx.lineTo(shX, shY + 2); ctx.stroke();
+  ctx.strokeStyle = '#2e7d74'; ctx.lineWidth = 8;
   ctx.beginPath();
-  ctx.moveTo(hipX - 14, hipY - 6);
-  ctx.quadraticCurveTo(hipX - 17, (hipY + shY) / 2, shX - 13, shY + 2);
-  ctx.quadraticCurveTo(shX, shY - 7, shX + 13, shY + 3);
-  ctx.quadraticCurveTo(hipX + 16, (hipY + shY) / 2, hipX + 13, hipY - 6);
-  ctx.quadraticCurveTo(hipX, hipY - 1, hipX - 14, hipY - 6);
-  ctx.fill();
-  ctx.strokeStyle = '#e8b13c'; ctx.lineWidth = 4;   // sash across the waist
-  ctx.beginPath();
-  ctx.moveTo(hipX - 14, hipY - 8);
-  ctx.quadraticCurveTo(hipX, hipY - 3, hipX + 14, hipY - 9);
+  ctx.moveTo(hipX - 13, hipY - 12);
+  ctx.lineTo(shX + 11, shY + 12);
   ctx.stroke();
-  // head: face turned to the water, expression follows the moment
-  ctx.fillStyle = '#a06a42';
-  ctx.beginPath(); ctx.ellipse(headX, headY, 14, 15.5, lean * 0.6, 0, 7); ctx.fill();
-  ctx.beginPath(); ctx.ellipse(headX + 13, headY + 2, 4, 3, 0, 0, 7); ctx.fill(); // nose
+  // neck stub up to the head circle
+  ctx.strokeStyle = INK; ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.moveTo(shX, shY); ctx.lineTo(headX, headY + 10); ctx.stroke();
+  // head: the classic stickman circle, warm-filled so she pops
+  // against the sunset, expression drawn in three strokes
+  ctx.fillStyle = '#f2c79b';
+  ctx.beginPath(); ctx.arc(headX, headY, 16, 0, 7); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(headX, headY, 16, 0, 7); ctx.stroke();
   ctx.fillStyle = 'rgba(232,120,90,0.55)';          // sun-kissed cheek
-  ctx.beginPath(); ctx.ellipse(headX + 6, headY + 5, 4.5, 3, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(headX + 7, headY + 6, 4.5, 3, 0, 0, 7); ctx.fill();
   const effort = m === 'fight' ? tension : 0;
-  ctx.strokeStyle = '#241a14'; ctx.lineWidth = 2.4; // brow: calm, then straining
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;         // brow: calm, then straining
   ctx.beginPath();
-  ctx.moveTo(headX + 3, headY - 7 + effort * 2);
-  ctx.lineTo(headX + 11, headY - 8 + effort * 4);
+  ctx.moveTo(headX + 2, headY - 8 + effort * 2);
+  ctx.lineTo(headX + 12, headY - 9 + effort * 5);
   ctx.stroke();
-  ctx.fillStyle = '#1c1410';                        // eye, wide at the bite
+  ctx.fillStyle = INK;                              // eye, wide at the bite
   ctx.beginPath();
-  ctx.ellipse(headX + 8, headY - 2, m === 'bite' ? 2.8 : 2.2, m === 'bite' ? 3.4 : 2.6, 0, 0, 7);
+  ctx.ellipse(headX + 8, headY - 2, m === 'bite' ? 3.2 : 2.5, m === 'bite' ? 3.8 : 3, 0, 0, 7);
   ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath(); ctx.arc(headX + 8.8, headY - 3, 0.9, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#5e3220'; ctx.lineWidth = 2.2; // mouth per moment
+  ctx.strokeStyle = INK; ctx.lineWidth = 3;         // mouth per moment
   ctx.beginPath();
-  if (m === 'fight' && tension > 0.45) {            // gritted teeth
-    ctx.moveTo(headX + 5, headY + 8); ctx.lineTo(headX + 13, headY + 7);
+  if (m === 'fight' && tension > 0.45) {            // gritted zigzag
+    ctx.moveTo(headX + 3, headY + 9);
+    ctx.lineTo(headX + 7, headY + 6); ctx.lineTo(headX + 10, headY + 9);
+    ctx.lineTo(headX + 14, headY + 6);
   } else if (m === 'bite') {                        // little o of surprise
-    ctx.arc(headX + 9, headY + 8, 3, 0, 7);
+    ctx.arc(headX + 9, headY + 8, 3.6, 0, 7);
   } else if (m === 'landed') {                      // big grin
-    ctx.arc(headX + 7, headY + 5, 6, 0.15, 1.9);
+    ctx.arc(headX + 6, headY + 4, 7.5, 0.1, 2);
   } else {                                          // easy evening smile
-    ctx.arc(headX + 7, headY + 5, 5, 0.3, 1.7);
+    ctx.arc(headX + 6, headY + 4, 6, 0.3, 1.8);
   }
   ctx.stroke();
-  // hair swept back into a bun, gold pin, scarf tail fluttering behind
-  ctx.fillStyle = '#2b211c';
+  // straw fisher hat, tipped by the lean, gold scarf tail fluttering
+  const hatTilt = lean * 0.7 + (m === 'bite' ? -0.18 : 0);
+  ctx.save();
+  ctx.translate(headX, headY - 13);
+  ctx.rotate(hatTilt);
+  ctx.fillStyle = '#e3b959';
+  ctx.beginPath(); ctx.ellipse(0, 0, 27, 6.5, 0, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -4, 15, 10, 0, Math.PI, 0); ctx.fill();
+  ctx.strokeStyle = '#b98a2e'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(0, 0, 27, 6.5, 0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = '#c25e3a'; ctx.lineWidth = 5;   // hat band, sarong-red
+  ctx.beginPath(); ctx.ellipse(0, -3, 15, 9, 0, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+  ctx.restore();
+  const flutter = Math.sin(t * 4.2) * 6;
+  ctx.fillStyle = 'rgba(232,177,60,0.95)';          // scarf tail in the breeze
   ctx.beginPath();
-  ctx.ellipse(headX - 4, headY - 6, 13, 11, -0.5, Math.PI * 0.55, Math.PI * 1.95);
-  ctx.quadraticCurveTo(headX - 15, headY + 6, headX - 11, headY + 12);
-  ctx.quadraticCurveTo(headX - 6, headY + 2, headX + 2, headY - 12);
-  ctx.closePath(); ctx.fill();
-  ctx.beginPath(); ctx.arc(headX - 15, headY - 11, 7, 0, 7); ctx.fill();
-  ctx.fillStyle = '#e8b13c';
-  ctx.beginPath(); ctx.arc(headX - 15, headY - 11, 3.2, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#e8b13c'; ctx.lineWidth = 4;   // headscarf band
-  ctx.beginPath();
-  ctx.ellipse(headX - 1, headY - 4, 14.5, 13, -0.35, Math.PI * 1.05, Math.PI * 1.72);
-  ctx.stroke();
-  const flutter = Math.sin(t * 4.2) * 5;
-  ctx.fillStyle = 'rgba(232,177,60,0.9)';          // scarf tail in the breeze
-  ctx.beginPath();
-  ctx.moveTo(headX - 14, headY - 6);
-  ctx.quadraticCurveTo(headX - 30, headY + 2 + flutter, headX - 34, headY + 16 + flutter);
-  ctx.quadraticCurveTo(headX - 24, headY + 12, headX - 12, headY + 4);
+  ctx.moveTo(headX - 13, headY - 2);
+  ctx.quadraticCurveTo(headX - 32, headY + 4 + flutter, headX - 37, headY + 20 + flutter);
+  ctx.quadraticCurveTo(headX - 25, headY + 15, headX - 11, headY + 7);
   ctx.closePath(); ctx.fill();
   // ---- rod + arms: hands grip the rod, the rod bends with tension ----
   const rodLen = G.gear.rod ? 252 : 220;
@@ -411,11 +416,9 @@ function drawDockAndSinta(ctx, G, t) {
   const tipY = gripLow.y + dirY * rodLen + perpY * bendAmt;
   const ctrlX = gripLow.x + dirX * rodLen * 0.55 + perpX * bendAmt * 0.32;
   const ctrlY = gripLow.y + dirY * rodLen * 0.55 + perpY * bendAmt * 0.32;
-  // far arm first (behind the torso line), near arm after the rod
-  const elbowFar = { x: (shX + gripLow.x) / 2 - 4, y: (shY + gripLow.y) / 2 + 17 };
-  limb(shX - 4, shY + 6, elbowFar.x, elbowFar.y, gripLow.x, gripLow.y, 9, '#25665e');
-  limb(elbowFar.x, elbowFar.y, (elbowFar.x + gripLow.x) / 2, (elbowFar.y + gripLow.y) / 2 + 3,
-    gripLow.x, gripLow.y, 8, '#8a5a3b');
+  // far arm first (behind the rod), elbow hinged low
+  const elbowFar = { x: (shX + gripLow.x) / 2 - 6, y: (shY + gripLow.y) / 2 + 20 };
+  bone(shX - 3, shY + 5, elbowFar.x, elbowFar.y, gripLow.x, gripLow.y, 10);
   // the rod itself, tapered by drawing it in two passes
   ctx.strokeStyle = G.gear.rod ? '#5e4023' : '#7d5c36'; ctx.lineWidth = 5.5;
   ctx.beginPath();
@@ -455,24 +458,20 @@ function drawDockAndSinta(ctx, G, t) {
   // near arm: grips high on the rod — except when she throws it up
   // to celebrate, rod resting in the far hand alone
   if (m === 'landed') {
-    const waveX = shX + 30 + Math.sin(t * 9) * 7, waveY = shY - 46;
-    limb(shX + 6, shY + 4, shX + 26, shY - 18, waveX, waveY, 9, '#2e7d74');
-    limb(shX + 26, shY - 18, (shX + 26 + waveX) / 2, (shY - 18 + waveY) / 2, waveX, waveY, 8, '#a06a42');
-    ctx.fillStyle = '#a06a42';
-    ctx.beginPath(); ctx.arc(waveX, waveY, 6, 0, 7); ctx.fill();
+    const waveX = shX + 34 + Math.sin(t * 9) * 8, waveY = shY - 52;
+    bone(shX + 5, shY + 3, shX + 30, shY - 22, waveX, waveY, 10);
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(waveX, waveY, 7, 0, 7); ctx.fill();
   } else {
-    const elbowNear = { x: (shX + gripHigh.x) / 2 + 2, y: (shY + gripHigh.y) / 2 + 19 };
-    limb(shX + 6, shY + 5, elbowNear.x, elbowNear.y, gripHigh.x, gripHigh.y, 9.5, '#2e7d74');
-    limb(elbowNear.x, elbowNear.y, (elbowNear.x + gripHigh.x) / 2,
-      (elbowNear.y + gripHigh.y) / 2 + 3, gripHigh.x, gripHigh.y, 8.5, '#a06a42');
+    const elbowNear = { x: (shX + gripHigh.x) / 2 + 3, y: (shY + gripHigh.y) / 2 + 22 };
+    bone(shX + 5, shY + 4, elbowNear.x, elbowNear.y, gripHigh.x, gripHigh.y, 10.5);
   }
-  // hands wrapped on the cork
-  ctx.fillStyle = '#a06a42';
-  ctx.beginPath(); ctx.arc(gripHigh.x, gripHigh.y, 6.5, 0, 7); ctx.fill();
-  ctx.fillStyle = '#8a5a3b';
-  ctx.beginPath(); ctx.arc(gripLow.x, gripLow.y, 6.5, 0, 7); ctx.fill();
+  // hands wrapped on the cork: two ink fists
+  ctx.fillStyle = INK;
+  ctx.beginPath(); ctx.arc(gripHigh.x, gripHigh.y, 7.5, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(gripLow.x, gripLow.y, 7.5, 0, 7); ctx.fill();
   G.rodTip = { x: tipX, y: tipY };
-  sans(ctx, 'SINTA', headX, headY - 34, 13, 'rgba(255,248,230,0.95)', 'center', 800);
+  sans(ctx, 'SINTA', headX, headY - 42, 13, 'rgba(255,248,230,0.95)', 'center', 800);
 }
 
 function drawLineAndBobber(ctx, G, t) {
