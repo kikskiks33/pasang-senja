@@ -4,7 +4,7 @@
 // The rule I painted by: a stranger glancing at one frame should know
 // what game this is, what just happened, and what to press next.
 
-import { SPOTS, BAITS, GEAR, DAY_GOAL, clockText, tidePhase } from './tide-and-species.js';
+import { SPOTS, GEAR, DAY_GOAL, clockText, tidePhase } from './tide-and-species.js';
 
 export const W = 1280, H = 720;
 const SCENE_W = 884;              // water lives left, ledger lives right
@@ -236,7 +236,6 @@ function drawDockAndSinta(ctx, G, t) {
   ctx.moveTo(206, DOCK_Y - 34); ctx.lineTo(238, DOCK_Y - 34);
   ctx.lineTo(233, DOCK_Y - 8); ctx.lineTo(211, DOCK_Y - 8);
   ctx.closePath(); ctx.fill();
-  sans(ctx, 'BAIT', 222, DOCK_Y - 21, 10, '#33505e', 'center', 800);
   ctx.strokeStyle = '#c9a877'; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.ellipse(352, DOCK_Y - 12, 26, 7, 0, 0, 7); ctx.stroke();
   // lantern post — brighter as dark falls
@@ -253,7 +252,6 @@ function drawDockAndSinta(ctx, G, t) {
   ctx.fillStyle = '#ffca6a';
   rr(ctx, 416, DOCK_Y - 120, 20, 30, 5); ctx.fill();
   ctx.strokeStyle = '#5f4228'; ctx.lineWidth = 3; ctx.stroke();
-  sans(ctx, 'Sinta’s dock', 268, DOCK_Y + 30, 15, 'rgba(255,244,220,0.9)', 'center', 700);
 
   // ---- Sinta herself: a stickman fisher, all joints and intent ----
   // Mas's call (14 Dec): take inspiration from stickmen. He is right —
@@ -471,7 +469,6 @@ function drawDockAndSinta(ctx, G, t) {
   ctx.beginPath(); ctx.arc(gripHigh.x, gripHigh.y, 7.5, 0, 7); ctx.fill();
   ctx.beginPath(); ctx.arc(gripLow.x, gripLow.y, 7.5, 0, 7); ctx.fill();
   G.rodTip = { x: tipX, y: tipY };
-  sans(ctx, 'SINTA', headX, headY - 42, 13, 'rgba(255,248,230,0.95)', 'center', 800);
 }
 
 function drawLineAndBobber(ctx, G, t) {
@@ -554,12 +551,6 @@ function drawLineAndBobber(ctx, G, t) {
       ctx.fill();
     }
     drawFish(ctx, f.sp, f.x, f.y, f.len, f.dir, t * 14);
-    // name the fish on the line — no guessing what the fight is about
-    const label = f.sp.name + ' · ' + f.kg.toFixed(1) + ' kg · worth ' + f.shells + ' shells';
-    ctx.font = '800 17px "Segoe UI", system-ui, sans-serif';
-    const tw = ctx.measureText(label).width + 28;
-    panel(ctx, f.x - tw / 2, f.y - 86, tw, 34, 'rgba(16,34,48,0.9)');
-    sans(ctx, label, f.x, f.y - 68, 17, '#ffe9a8', 'center', 800);
     if (f.running) {
       panel(ctx, f.x - 150, f.y - 126, 300, 30, 'rgba(120,30,20,0.9)');
       sans(ctx, 'IT RUNS! Release SPACE — let it tire!', f.x, f.y - 110, 15, '#ffd9c9', 'center', 800);
@@ -577,11 +568,6 @@ function drawSpotMarkers(ctx, G, t) {
     ctx.setLineDash([7, 6]);
     ctx.beginPath(); ctx.ellipse(x, y, 104, 30, 0, 0, 7); ctx.stroke();
     ctx.setLineDash([]);
-    const label = spot.key + ' · ' + spot.name;
-    ctx.font = '800 15px "Segoe UI", system-ui, sans-serif';
-    const tw = ctx.measureText(label).width + 22;
-    panel(ctx, x - tw / 2, y + 34, tw, 27, active ? 'rgba(122,84,0,0.92)' : 'rgba(16,34,48,0.78)');
-    sans(ctx, label, x, y + 48, 15, active ? '#ffe9a8' : '#dcebf2', 'center', 800);
   });
 }
 
@@ -790,10 +776,4 @@ export function drawScene(ctx, G, t) {
   drawLedger(ctx, G);
   drawBars(ctx, G);
   drawOverlays(ctx, G);
-  // bait + spot readout, always visible above the waterline
-  const spot = SPOTS.find((s) => s.id === G.spot);
-  const bait = BAITS.find((b) => b.id === G.bait);
-  panel(ctx, 14, 76, 330, 54, 'rgba(16,34,48,0.85)');
-  sans(ctx, 'Spot: ' + spot.name + ' (' + spot.depth + ')', 28, 94, 16, '#f2f6f8', 'left', 800);
-  sans(ctx, 'Bait: ' + bait.name + ' — ' + bait.blurb, 28, 116, 13.5, '#b9cdd8');
 }
